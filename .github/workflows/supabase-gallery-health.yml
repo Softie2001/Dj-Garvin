@@ -1,0 +1,37 @@
+# Read-only database request for DJ Garvin's existing public gallery.
+# Note: Free-tier inactivity pausing may still occur. Scheduled workflows on
+# public GitHub repositories are disabled after 60 days without repo activity.
+name: DJ Garvin Supabase gallery health
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dj-garvin-supabase-gallery-health
+  cancel-in-progress: false
+
+jobs:
+  check-gallery-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read one public gallery database record
+        env:
+          SUPABASE_URL: https://ocmediklvhioadhyzzwd.supabase.co
+          # Public anon key, already present in public/gallery.html; NOT a service-role key.
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jbWVkaWtsdmhpb2FkaHl6endkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjYyODUsImV4cCI6MjEwNjM0MjI4NX0.8Ftoo3gRBWubqUaRckI3WjbxdIzvWrdrkOZHOL8aBjc
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl --fail-with-body --silent --show-error --location \
+            --max-time 25 --retry 2 --retry-delay 3 \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Accept: application/json" \
+            "${SUPABASE_URL}/rest/v1/gallery_items?select=id&limit=1")"
+          printf '%s' "$response" | python3 -c 'import json,sys; data=json.load(sys.stdin); assert isinstance(data,list), "Expected a list from gallery_items"; print("Supabase gallery database read successful")'
