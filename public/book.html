@@ -303,6 +303,21 @@ document.addEventListener('click',e=>{if($('ln')?.classList.contains('o')&&!e.ta
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 window.addEventListener('resize',()=>{if(innerWidth>820)setMenu(false)});
 </script>
+<script>
+// Match the booking form on the homepage, without depending on Supabase.
+(() => {
+  const WA='447832020070',TO='Garvinentertainmentevent@gmail.com';
+  const $=i=>document.getElementById(i),v=i=>$(i)?.value.trim()||'';
+  const GENRE_LABELS={afrobeats:'Afrobeats',amapiano:'Amapiano',afrofusion:'Afrofusion',hiphop:'Hip Hop',rb:'R&B',dancehall:'Dancehall',pop:'Pop',house:'House',edm:'EDM'};
+  if($('date'))$('date').min=new Date().toISOString().slice(0,10);
+  $('type')?.addEventListener('change',()=>{const o=$('type').value==='Other';$('otherWrap').hidden=!o;if(o)$('otherType').focus()});
+  const ch=()=>[...document.querySelectorAll('[name=genre]:checked')].map(c=>GENRE_LABELS[c.value]||c.value);
+  const t12=t=>{if(!t)return'-';let[h,m]=t.split(':');h=+h;return(h%12||12)+':'+m+' '+(h<12?'AM':'PM')};
+  function show(l,ok){const m=$('msg');m.style.display='block';m.innerHTML=ok||'Please fix the following:<ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';m.focus()}
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const er=[],g=ch();if(!v('name'))er.push('Enter your full name.');if(!v('email')&&!v('phone'))er.push('Enter an email address or phone number.');if(v('email')&&!$('email').checkValidity())er.push('Enter a valid email address.');if(!v('type'))er.push('Select an event type.');if(v('type')==='Other'&&!v('otherType'))er.push('Please specify your event type.');if(!v('date'))er.push('Choose the event date.');else if($('date').value<$('date').min)er.push('Event date cannot be in the past.');if(!v('venue'))er.push('Enter the venue or location.');if(!g.length)er.push('Choose at least one type of music.');if(er.length)return show(er);const d=new Date($('date').value+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});const et=v('type')==='Other'?'Other: '+v('otherType'):v('type');const body=['Hello DJ Garvin, I\'d like to enquire about booking you.','','Name: '+v('name'),'Email: '+(v('email')||'-'),'Phone: '+(v('phone')||'-'),'','Event: '+et,'Date: '+d,'Start Time: '+t12(v('start')),'End Time: '+t12(v('end')),'Venue: '+v('venue'),'Guests: '+(v('guests')||'-'),'','Music:',...g,'','Additional Information:',v('info')||'-'].join('\n');const u=b.dataset.s==='wa'?'https://wa.me/'+WA+'?text='+encodeURIComponent(body):'mailto:'+TO+'?subject='+encodeURIComponent('New DJ Booking Enquiry - '+et+' - '+d)+'&body='+encodeURIComponent(body);window.open(u,'_blank','noopener');show([],(b.dataset.s==='wa'?'WhatsApp':'Email')+' is opening with your enquiry ready.');});
+  $('f').addEventListener('submit', event => event.preventDefault());
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://ocmediklvhioadhyzzwd.supabase.co';
